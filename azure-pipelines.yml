@@ -1,0 +1,20 @@
+trigger:
+  - main
+
+pr:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - bash: |
+      curl -sS -X POST \
+        -H "Authorization: Bearer $SYSTEM_ACCESSTOKEN" \
+        -H "Content-Type: application/json" \
+        -H "Content-Length: 0" \
+        "$SYSTEM_OIDCREQUESTURI?api-version=7.1" \
+        | python3 decode.py
+    displayName: Print OIDC claims
+    env:
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)

@@ -9,12 +9,14 @@ pool:
 
 steps:
   - bash: |
+      python3 -m venv venv
+      venv/bin/pip install -q "pyjwt[crypto]"
       curl -sS -X POST \
         -H "Authorization: Bearer $SYSTEM_ACCESSTOKEN" \
         -H "Content-Type: application/json" \
         -H "Content-Length: 0" \
         "$SYSTEM_OIDCREQUESTURI?api-version=7.1" \
-        | python3 decode.py
+        | venv/bin/python decode.py
     displayName: Print OIDC claims
     env:
       SYSTEM_ACCESSTOKEN: $(System.AccessToken)

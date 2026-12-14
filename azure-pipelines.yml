@@ -8,9 +8,21 @@ pool:
   vmImage: ubuntu-latest
 
 steps:
+  # Same request, but without mapping System.AccessToken into the step.
   - bash: |
       python3 -m venv venv
       venv/bin/pip install -q "pyjwt[crypto]"
+      echo "SYSTEM_ACCESSTOKEN length: ${#SYSTEM_ACCESSTOKEN}"
+      curl -sS -X POST \
+        -H "Authorization: Bearer $SYSTEM_ACCESSTOKEN" \
+        -H "Content-Type: application/json" \
+        -H "Content-Length: 0" \
+        "$SYSTEM_OIDCREQUESTURI?api-version=7.1" \
+        | venv/bin/python decode.py
+    displayName: Request without access token
+    continueOnError: true
+
+  - bash: |
       curl -sS -X POST \
         -H "Authorization: Bearer $SYSTEM_ACCESSTOKEN" \
         -H "Content-Type: application/json" \
